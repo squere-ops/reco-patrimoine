@@ -352,8 +352,9 @@ function drawAdmin() {
   if (params.has('admin') || location.hash.includes('access_token')) return renderAdmin();
   if (params.get('r')) return renderProspect(params.get('r'));
   const t = params.get('c');
-  if (t) { store.set('reco_token', t); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  if (t) store.set('reco_token', t); // le jeton reste dans l'adresse : l'icône d'écran d'accueil (iOS) l'enregistre avec
   client.token = t || store.get('reco_token');
+  if (client.token && !t) { try { history.replaceState(null, '', location.pathname + '?c=' + encodeURIComponent(client.token)); } catch (e) {} }
   if (client.token) return loadClient();
   showMessage('Recommander Sylvain Quéré', 'Cette application s’ouvre avec votre lien personnel. Demandez-le à Sylvain.');
 })();
