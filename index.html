@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sylvain Quéré">
+<meta name="theme-color" content="#14233B">
+<title>Universel Patrimoine — Recommandation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#F6F7F9;color:#14233B;-webkit-text-size-adjust:100%}
+a{color:#1F5FA8}
+h1{margin:0;font-size:26px;font-weight:700;line-height:1.2}
+p{margin:0}
+button,input,select,textarea{font-family:inherit;font-size:15px}
+.phone{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.pad{padding:28px 24px 0;display:flex;flex-direction:column;gap:12px}
+.brand{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#4A5B74}
+.muted{font-size:14px;line-height:1.45;color:#4A5B74}
+.small{font-size:12px;line-height:1.45;color:#4A5B74}
+.label{font-size:13px;font-weight:600}
+.card{background:#fff;border:1px solid #D9DEE6;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;border:1px solid #14233B;background:#14233B;color:#fff;font-weight:600;text-decoration:none;cursor:pointer;padding:0 16px;text-align:center}
+.btn.ghost{background:#fff;color:#14233B}
+.btn:disabled{background:#8792A3;border-color:#8792A3;cursor:not-allowed}
+.btn.sm{min-height:40px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #B8C1CE;background:#fff;color:#14233B;font-size:13px;font-weight:500;cursor:pointer}
+.chip.on{background:#14233B;color:#fff;border-color:#14233B}
+.msg{white-space:pre-line;font-size:14px;line-height:1.5}
+.tabs{margin-top:auto;position:sticky;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#fff;border-top:1px solid #D9DEE6}
+.tab{min-height:56px;border:0;border-top:2px solid transparent;background:#fff;font-size:13px;font-weight:500;color:#4A5B74;cursor:pointer}
+.tab.on{font-weight:700;color:#14233B;border-top-color:#14233B}
+.bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.bar i{height:6px;border-radius:3px;background:#D9DEE6}
+.bar i.on{background:#1F5FA8}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.field input,.field select{height:46px;border:1px solid #B8C1CE;border-radius:10px;padding:0 12px;background:#fff;width:100%}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;min-height:44px}
+.check input{width:22px;height:22px;margin:0;flex:none}
+.err{color:#A12B2B;font-size:13px;font-weight:600}
+.ok{color:#1F5FA8;font-size:13px;font-weight:600}
+.spacer{height:24px}
+.admin{max-width:1200px;margin:0 auto;padding:32px 24px 64px;display:flex;flex-direction:column;gap:24px}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.tablebox{background:#fff;border:1px solid #D9DEE6;border-radius:12px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:980px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #E4E8EE;white-space:nowrap;font-size:14px;vertical-align:middle}
+th{font-size:12px;font-weight:600;color:#4A5B74}
+td input,td select{height:38px;border:1px solid #B8C1CE;border-radius:8px;padding:0 8px;background:#fff}
+td input[type=number]{width:110px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.kpi b{font-size:24px}
+.warn{color:#8A4B00;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app"><div class="phone"><div class="pad"><div class="brand">Universel Patrimoine</div><p class="muted">Chargement…</p></div></div></div>
+<script>
+const SUPABASE_URL = 'https://bzvyujqyunxldtwkdqbp.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_5n43J0_hBWTSXzE-kh6alQ_CXB-bZGu';
+const SITE = 'https://reco.universel-patrimoine.com/';
+const TEST_URL = 'https://test.universel-patrimoine.com';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const app = document.getElementById('app');
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const eur = (n) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(Number(n) || 0) + ' €';
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+const params = new URLSearchParams(location.search);
+
+/* ---------- Écran d'erreur simple ---------- */
+function showMessage(title, text) {
+  app.innerHTML = `<div class="phone"><div class="pad"><div class="brand">Universel Patrimoine</div><h1>${esc(title)}</h1><p class="muted">${esc(text)}</p>
+  <div class="card"><div class="label">Sylvain Quéré</div><div>06 30 08 33 99</div><div>squere@universel-patrimoine.com</div></div></div></div>`;
+}
+
+/* =====================================================
+   1. APPLI DU CLIENT (lien personnel ?c=...)
+   ===================================================== */
+const OCCASIONS = [
+  { id: 'gen', label: 'Un proche, simplement', hook: 'Tu te poses des questions sur ton épargne ou ta retraite ?' },
+  { id: 'nais', label: 'Naissance', hook: 'Avec l’arrivée du bébé, tu voulais mettre de l’ordre dans la protection de ta famille.' },
+  { id: 'cess', label: 'Cession d’entreprise', hook: 'Tu prépares la cession de ton entreprise : un regard patrimonial peut t’aider.' },
+  { id: 'heri', label: 'Héritage', hook: 'Tu viens de recevoir un héritage et tu te demandes quoi en faire.' },
+  { id: 'retr', label: 'Retraite proche', hook: 'Ta retraite approche et tu veux savoir où tu en es.' }
+];
+const CHOIX = [
+  { id: 'retribution', label: 'Rétribution', note: (d) => `Un forfait unique de ${eur(d.forfait)} vous est versé.` },
+  { id: 'don', label: 'Don', note: (d) => `Le cabinet verse ${eur(d.forfait)} à l’association de votre choix.` },
+  { id: 'rien', label: 'Rien', note: () => 'Vous recommandez sans contrepartie.' }
+];
+const client = { token: null, data: null, tab: 'reco', occasion: 'gen', copied: false, info: '' };
+
+async function loadClient() {
+  const { data, error } = await sb.rpc('reco_app', { p_token: client.token });
+  if (error || !data) return showMessage('Lien non reconnu', 'Ce lien n’est plus valide. Contactez Sylvain pour en recevoir un nouveau.');
+  client.data = data;
+  renderClient();
+}
+function clientMessage() {
+  const o = OCCASIONS.find((x) => x.id === client.occasion);
+  return `${o.hook}\nJe te recommande Sylvain Quéré, mon conseiller en gestion de patrimoine (Universel Patrimoine). Premier échange de 10 minutes, sans engagement.\nSi tu veux qu’il te rappelle, c’est ici : ${SITE}?r=${client.data.ref_code}`;
+}
+function conventionText(d) {
+  return `En utilisant cette application, vous agissez comme simple indicateur : vous transmettez un lien à vos proches, rien de plus. Vous ne présentez aucun contrat, ne donnez aucun conseil et ne recueillez aucune information pour le compte du cabinet.
+
+Si un proche que vous avez indiqué devient client d’Universel Patrimoine et que ses versements cumulés atteignent ${eur(d.seuil)} dans les 12 mois, le cabinet vous verse un forfait unique de ${eur(d.forfait)}, ou le reverse à l’association de votre choix, ou rien, selon votre préférence.
+
+Ce forfait est versé une seule fois par nouveau client, sans récurrence. Il constitue un revenu imposable que vous devez déclarer. Votre proche est informé de l’existence de ce remerciement. Vous pouvez mettre fin à cette convention à tout moment.`;
+}
+function renderClient() {
+  const d = client.data;
+  if (!d.convention) {
+    app.innerHTML = `<div class="phone"><div class="pad"><div class="brand">Universel Patrimoine</div>
+      <h1>Bonjour ${esc(d.prenom)}</h1>
+      <p class="muted">Avant de commencer, voici le cadre de vos recommandations.</p>
+      <div class="card"><div class="label">Convention d’indication</div><div class="msg">${esc(conventionText(d))}</div></div>
+      <button class="btn" id="accept">J’accepte et je commence</button><div class="spacer"></div></div></div>`;
+    document.getElementById('accept').onclick = async () => {
+      const { error } = await sb.rpc('reco_accept_convention', { p_token: client.token });
+      if (!error) loadClient();
+    };
+    return;
+  }
+  let body = '';
+  if (client.tab === 'reco') {
+    body = `<div class="pad"><div class="brand">Universel Patrimoine</div><h1>Recommander Sylvain</h1>
+      <p class="muted">Bonjour ${esc(d.prenom)}. Un proche se pose des questions sur son épargne, sa retraite ou la protection de sa famille ?</p>
+      <div class="label">À qui pensez-vous ?</div>
+      <div class="chips">${OCCASIONS.map((o) => `<button class="chip ${o.id === client.occasion ? 'on' : ''}" data-occ="${o.id}">${esc(o.label)}</button>`).join('')}</div>
+      <div class="label">Votre message, prêt à envoyer</div>
+      <div class="card"><div class="msg">${esc(clientMessage())}</div></div>
+      <a class="btn" id="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(clientMessage())}">Envoyer par WhatsApp</a>
+      <button class="btn ghost" id="copy">${client.copied ? 'Message copié' : 'Copier le message'}</button>
+      <p class="small">Votre proche laisse lui-même ses coordonnées et choisit d’être rappelé. Vous ne transmettez rien à sa place.</p><div class="spacer"></div></div>`;
+  } else if (client.tab === 'histo') {
+    const leads = d.leads || [];
+    const list = leads.length ? leads.map((l) => `<div class="card">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><div style="font-weight:600">${esc(l.nom)}</div><div class="small">${esc(l.date)}</div></div>
+        <div class="bar">${[1, 2, 3, 4].map((i) => `<i class="${i <= l.etape ? 'on' : ''}"></i>`).join('')}</div>
+        <div style="font-size:13px;font-weight:500">${esc(l.statut)}</div></div>`).join('')
+      : `<div class="card"><div class="muted">Aucune recommandation pour l’instant. Dès qu’un proche demande à être rappelé, il apparaît ici.</div></div>`;
+    const cur = CHOIX.find((c) => c.id === d.choix) || CHOIX[0];
+    body = `<div class="pad"><div class="brand">Universel Patrimoine</div><h1>Mes recommandations</h1>
+      <p class="muted">Vous suivez l’avancement. Le contenu des échanges reste confidentiel.</p>
+      ${list}
+      <div class="label">Quand un proche devient client, vous préférez</div>
+      <div class="three">${CHOIX.map((c) => `<button class="chip ${c.id === d.choix ? 'on' : ''}" style="border-radius:10px" data-choix="${c.id}">${esc(c.label)}</button>`).join('')}</div>
+      <p class="small">${esc(cur.note(d))} Condition : ${eur(d.seuil)} de versements cumulés sur 12 mois.</p>
+      ${d.choix === 'don' ? `<label class="field">Association bénéficiaire<input id="asso" value="${esc(d.association || '')}" maxlength="120"></label><button class="btn ghost sm" id="saveAsso">Enregistrer l’association</button>` : ''}
+      <p class="ok">${esc(client.info)}</p><div class="spacer"></div></div>`;
+  } else {
+    body = `<div class="pad"><div class="brand">Universel Patrimoine</div><h1>Sylvain Quéré</h1>
+      <p class="muted">Conseiller en gestion de patrimoine depuis 1995. Fondateur et gérant d’Universel Patrimoine.</p>
+      <div class="card"><div class="label">Ce que je fais</div><div>Épargne et placements</div><div>Préparation de la retraite</div><div>Protection du conjoint et des enfants</div><div class="small">Assurance vie, PER, contrat de capitalisation.</div></div>
+      <div class="card"><div class="label">Pour qui</div><div>Particuliers, chefs d’entreprise, professions libérales.</div></div>
+      <div class="card"><div class="label">Comment en parler</div><div>« Il fait un premier point en 10 minutes, par téléphone ou en visio. On prend plus de temps seulement s’il y a un intérêt. »</div></div>
+      <a class="btn" href="tel:+33630083399">Appeler · 06 30 08 33 99</a>
+      <a class="btn ghost" href="mailto:squere@universel-patrimoine.com">squere@universel-patrimoine.com</a>
+      <a class="btn ghost sm" target="_blank" rel="noopener" href="${TEST_URL}">Faire le test patrimonial · 2 minutes</a><div class="spacer"></div></div>`;
+  }
+  app.innerHTML = `<div class="phone">${body}<div class="tabs">
+    <button class="tab ${client.tab === 'reco' ? 'on' : ''}" data-tab="reco">Recommander</button>
+    <button class="tab ${client.tab === 'histo' ? 'on' : ''}" data-tab="histo">Mes recos</button>
+    <button class="tab ${client.tab === 'moi' ? 'on' : ''}" data-tab="moi">Sylvain</button></div></div>`;
+  app.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { client.tab = b.dataset.tab; client.info = ''; renderClient(); if (client.tab === 'histo') loadClient(); window.scrollTo(0, 0); });
+  app.querySelectorAll('[data-occ]').forEach((b) => b.onclick = () => { client.occasion = b.dataset.occ; client.copied = false; renderClient(); });
+  app.querySelectorAll('[data-choix]').forEach((b) => b.onclick = async () => {
+    const { error } = await sb.rpc('reco_set_choice', { p_token: client.token, p_choix: b.dataset.choix, p_association: d.association || null });
+    if (!error) { client.info = 'Préférence enregistrée.'; loadClient(); }
+  });
+  const copy = document.getElementById('copy');
+  if (copy) copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(clientMessage()); client.copied = true; } catch (e) { client.copied = false; }
+    renderClient();
+  };
+  const saveAsso = document.getElementById('saveAsso');
+  if (saveAsso) saveAsso.onclick = async () => {
+    const { error } = await sb.rpc('reco_set_choice', { p_token: client.token, p_choix: 'don', p_association: document.getElementById('asso').value.trim() });
+    if (!error) { client.info = 'Association enregistrée.'; loadClient(); }
+  };
+}
+
+/* =====================================================
+   2. PAGE DU PROCHE (lien de recommandation ?r=...)
+   ===================================================== */
+async function renderProspect(code) {
+  const { data, error } = await sb.rpc('reco_ref', { p_code: code });
+  if (error || !data) return showMessage('Lien non reconnu', 'Ce lien n’est plus valide. Vous pouvez contacter Sylvain directement.');
+  const who = data.prenom;
+  app.innerHTML = `<div class="phone"><div class="pad"><div class="brand">Universel Patrimoine</div>
+    <h1>${esc(who)} vous recommande Sylvain Quéré</h1>
+    <p class="muted">Conseiller en gestion de patrimoine depuis 1995. Un premier échange de 10 minutes, par téléphone ou en visio, sans engagement.</p>
+    <form id="f" style="display:flex;flex-direction:column;gap:12px" novalidate>
+      <div class="two"><label class="field">Prénom<input id="prenom" autocomplete="given-name" maxlength="60" required></label>
+      <label class="field">Nom<input id="nom" autocomplete="family-name" maxlength="60" required></label></div>
+      <label class="field">Téléphone<input id="tel" type="tel" autocomplete="tel" maxlength="20" required></label>
+      <label class="field">E-mail<input id="email" type="email" autocomplete="email" maxlength="120"></label>
+      <label class="check"><input type="checkbox" id="consent"><span>J’accepte d’être rappelé par Sylvain Quéré (Universel Patrimoine) au sujet de mon épargne et de mon patrimoine.</span></label>
+      <button class="btn" id="send" disabled>Être rappelé par Sylvain</button>
+      <p class="err" id="err"></p>
+      <p class="small">${esc(who)} peut recevoir un remerciement du cabinet si vous devenez client. ${esc(who)} ne voit que l’avancement, jamais le contenu de nos échanges.</p>
+      <p class="small">Vos coordonnées servent uniquement à ce rappel et sont destinées à Sylvain Quéré, Universel Patrimoine. Sans suite de votre part, elles sont effacées. Pour les consulter, les corriger ou les faire supprimer : squere@universel-patrimoine.com.</p>
+    </form><div class="spacer"></div></div></div>`;
+  const consent = document.getElementById('consent'), send = document.getElementById('send'), err = document.getElementById('err');
+  consent.onchange = () => { send.disabled = !consent.checked; };
+  document.getElementById('f').onsubmit = async (e) => {
+    e.preventDefault();
+    const v = (id) => document.getElementById(id).value.trim();
+    if (!v('prenom') || !v('nom')) { err.textContent = 'Indiquez votre prénom et votre nom.'; return; }
+    if (v('tel').replace(/\D/g, '').length < 9) { err.textContent = 'Indiquez un numéro de téléphone valide.'; return; }
+    if (!consent.checked) { err.textContent = 'Cochez la case pour être rappelé.'; return; }
+    send.disabled = true; err.textContent = '';
+    const { data: ok, error: e2 } = await sb.rpc('reco_submit_lead', { p_code: code, p_prenom: v('prenom'), p_nom: v('nom'), p_tel: v('tel'), p_email: v('email'), p_consent: true });
+    if (e2 || !ok) { err.textContent = 'L’envoi n’a pas abouti. Réessayez dans un instant.'; send.disabled = false; return; }
+    app.innerHTML = `<div class="phone"><div class="pad"><div class="brand">Universel Patrimoine</div>
+      <div class="card"><div style="font-size:18px;font-weight:700">C’est noté.</div><div>Sylvain vous rappelle sous 48 heures ouvrées pour un échange de 10 minutes.</div></div>
+      <a class="btn ghost" target="_blank" rel="noopener" href="${TEST_URL}">En attendant : le test patrimonial, 2 minutes</a></div></div>`;
+  };
+}
+
+/* =====================================================
+   3. BACK-OFFICE (?admin)
+   ===================================================== */
+const STATUTS = [['rappel_demande', 'Rappel demandé'], ['echange_realise', 'Échange réalisé'], ['client', 'Client'], ['sans_suite', 'Sans suite']];
+const adm = { settings: null, refs: [], leads: [], info: '' };
+
+async function renderAdmin() {
+  const { data: s } = await sb.auth.getSession();
+  if (!s.session) {
+    app.innerHTML = `<div class="phone"><div class="pad"><div class="brand">Universel Patrimoine · espace Sylvain</div><h1>Connexion</h1>
+      <p class="muted">Un lien de connexion est envoyé sur votre adresse e-mail.</p>
+      <label class="field">E-mail<input id="em" type="email" value="squere@universel-patrimoine.com"></label>
+      <button class="btn" id="go">Recevoir le lien</button><p class="ok" id="m"></p></div></div>`;
+    document.getElementById('go').onclick = async () => {
+      const { error } = await sb.auth.signInWithOtp({ email: document.getElementById('em').value.trim(), options: { emailRedirectTo: SITE + '?admin' } });
+      document.getElementById('m').textContent = error ? 'Envoi impossible : ' + error.message : 'Lien envoyé. Ouvrez votre boîte mail.';
+    };
+    return;
+  }
+  const [st, rf, ld] = await Promise.all([
+    sb.from('reco_settings').select('*').eq('id', 1).maybeSingle(),
+    sb.from('reco_referrers').select('*').order('created_at', { ascending: false }),
+    sb.from('reco_leads').select('*').order('created_at', { ascending: false })
+  ]);
+  if (!st.data) {
+    app.innerHTML = `<div class="phone"><div class="pad"><div class="brand">Universel Patrimoine</div><h1>Accès en attente</h1>
+      <p class="muted">Vous êtes connecté (${esc(s.session.user.email)}), mais ce compte n’est pas encore autorisé comme administrateur.</p>
+      <button class="btn ghost" id="out">Se déconnecter</button></div></div>`;
+    document.getElementById('out').onclick = async () => { await sb.auth.signOut(); renderAdmin(); };
+    return;
+  }
+  adm.settings = st.data; adm.refs = rf.data || []; adm.leads = ld.data || [];
+  drawAdmin();
+}
+function drawAdmin() {
+  const refName = (id) => { const r = adm.refs.find((x) => x.id === id); return r ? `${r.prenom} ${r.nom || ''}`.trim() : '—'; };
+  const year = new Date().getFullYear();
+  const totalDu = adm.leads.filter((l) => l.retribution_statut === 'due').reduce((a, l) => a + Number(l.retribution_montant || 0), 0);
+  const aTraiter = adm.leads.filter((l) => l.statut === 'rappel_demande').length;
+  const cumul = {};
+  adm.leads.forEach((l) => {
+    if (l.retribution_type === 'retribution' && ['due', 'versee'].includes(l.retribution_statut) && new Date(l.retribution_date || l.created_at).getFullYear() === year)
+      cumul[l.referrer_id] = (cumul[l.referrer_id] || 0) + Number(l.retribution_montant || 0);
+  });
+  const alertes = Object.entries(cumul).filter(([, v]) => v > 2400).map(([id, v]) => `${refName(id)} : ${eur(v)}`);
+  const retribCell = (l) => {
+    if (l.retribution_statut === 'due') return `${eur(l.retribution_montant)} · ${l.retribution_type === 'don' ? 'don dû' : 'due'} <button class="btn ghost sm" style="display:inline-flex;min-height:34px" data-paid="${l.id}">Marquer versée</button>`;
+    if (l.retribution_statut === 'versee') return `${eur(l.retribution_montant)} · ${l.retribution_type === 'don' ? 'don versé' : 'versée'}`;
+    return l.statut === 'client' ? 'Aucune' : '—';
+  };
+  app.innerHTML = `<div class="admin">
+    <div class="row" style="justify-content:space-between"><div><div class="brand">Universel Patrimoine · espace Sylvain</div><h1>Recommandations</h1></div>
+      <button class="btn ghost sm" id="out">Se déconnecter</button></div>
+    <p class="ok">${esc(adm.info)}</p>
+    <div class="kpis">
+      <div class="card kpi"><div class="small">Demandes de rappel à traiter</div><b>${aTraiter}</b></div>
+      <div class="card kpi"><div class="small">Rétributions et dons dus</div><b>${eur(totalDu)}</b></div>
+      <div class="card kpi"><div class="small">Suivi fiscal ${year} (seuil DAS2 : 2 400 € par bénéficiaire)</div><div class="${alertes.length ? 'warn' : ''}">${alertes.length ? esc(alertes.join(' · ')) : 'Aucun dépassement'}</div></div>
+    </div>
+    <div class="card"><div style="font-weight:700">Règle de rétribution</div>
+      <div class="row"><label class="field">Forfait par nouveau client (€)<input id="forfait" type="number" min="0" value="${Number(adm.settings.forfait)}" style="width:200px"></label>
+      <label class="field">Versements minimum sur 12 mois (€)<input id="seuil" type="number" min="0" value="${Number(adm.settings.seuil)}" style="width:240px"></label>
+      <button class="btn sm" id="saveSet">Enregistrer</button></div>
+      <div class="small">Forfait unique, dû une seule fois, quand le proche est « Client » et que ses versements cumulés (transferts entrants et versements programmés encaissés compris) atteignent le minimum. Une modification ne s’applique qu’aux prochains dossiers.</div></div>
+    <div><div style="font-weight:700;margin-bottom:10px">Proches recommandés</div>
+    <div class="tablebox"><table><thead><tr><th>Proche</th><th>Coordonnées</th><th>Recommandé par</th><th>Reçu le</th><th>Étape</th><th>Versements (€)</th><th>CA cabinet (€)</th><th></th><th>Rétribution</th></tr></thead><tbody>
+      ${adm.leads.length ? adm.leads.map((l) => `<tr>
+        <td style="font-weight:600">${esc(l.prenom)} ${esc(l.nom)}</td>
+        <td><a href="tel:${esc(l.tel)}">${esc(l.tel)}</a>${l.email ? '<br><span class="small">' + esc(l.email) + '</span>' : ''}</td>
+        <td>${esc(refName(l.referrer_id))}</td>
+        <td>${new Date(l.created_at).toLocaleDateString('fr-FR')}</td>
+        <td><select data-f="statut" data-id="${l.id}">${STATUTS.map(([v, t]) => `<option value="${v}" ${v === l.statut ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
+        <td><input type="number" min="0" data-f="versements" data-id="${l.id}" value="${Number(l.versements)}"></td>
+        <td><input type="number" min="0" data-f="ca" data-id="${l.id}" value="${Number(l.ca)}"></td>
+        <td><button class="btn sm" data-save="${l.id}">Enregistrer</button></td>
+        <td>${retribCell(l)}</td></tr>`).join('') : '<tr><td colspan="9" class="muted">Aucune demande pour l’instant.</td></tr>'}
+    </tbody></table></div></div>
+    <div><div style="font-weight:700;margin-bottom:10px">Mes clients apporteurs</div>
+    <div class="card"><div class="row">
+      <label class="field">Prénom<input id="nPrenom" maxlength="60" style="width:180px"></label>
+      <label class="field">Nom<input id="nNom" maxlength="60" style="width:180px"></label>
+      <label class="field">E-mail (facultatif)<input id="nEmail" type="email" maxlength="120" style="width:240px"></label>
+      <button class="btn sm" id="addRef">Créer son lien</button></div></div>
+    <div class="tablebox" style="margin-top:12px"><table><thead><tr><th>Client</th><th>Convention</th><th>Préférence</th><th>Proches</th><th>Lien personnel de l’appli</th></tr></thead><tbody>
+      ${adm.refs.length ? adm.refs.map((r) => `<tr><td style="font-weight:600">${esc(r.prenom)} ${esc(r.nom || '')}</td>
+        <td>${r.convention_at ? 'Acceptée le ' + new Date(r.convention_at).toLocaleDateString('fr-FR') : 'En attente'}</td>
+        <td>${esc(r.choix)}${r.association ? ' · ' + esc(r.association) : ''}</td>
+        <td>${adm.leads.filter((l) => l.referrer_id === r.id).length}</td>
+        <td><button class="btn ghost sm" data-link="${esc(r.app_token)}">Copier le lien</button></td></tr>`).join('') : '<tr><td colspan="5" class="muted">Aucun client pour l’instant. Créez un premier lien ci-dessus.</td></tr>'}
+    </tbody></table></div></div></div>`;
+  const done = (msg) => { adm.info = msg; renderAdmin(); };
+  document.getElementById('out').onclick = async () => { await sb.auth.signOut(); adm.info = ''; renderAdmin(); };
+  document.getElementById('saveSet').onclick = async () => {
+    const { error } = await sb.from('reco_settings').update({ forfait: Number(document.getElementById('forfait').value) || 0, seuil: Number(document.getElementById('seuil').value) || 0 }).eq('id', 1);
+    done(error ? 'Erreur : ' + error.message : 'Règle enregistrée.');
+  };
+  document.getElementById('addRef').onclick = async () => {
+    const prenom = document.getElementById('nPrenom').value.trim();
+    if (!prenom) { adm.info = 'Indiquez au moins le prénom.'; return drawAdmin(); }
+    const { error } = await sb.from('reco_referrers').insert({ prenom, nom: document.getElementById('nNom').value.trim() || null, email: document.getElementById('nEmail').value.trim() || null });
+    done(error ? 'Erreur : ' + error.message : 'Lien créé pour ' + prenom + '. Copiez-le et envoyez-le.');
+  };
+  app.querySelectorAll('[data-save]').forEach((b) => b.onclick = async () => {
+    const id = b.dataset.save, val = (f) => app.querySelector(`[data-f="${f}"][data-id="${id}"]`).value;
+    const { error } = await sb.from('reco_leads').update({ statut: val('statut'), versements: Number(val('versements')) || 0, ca: Number(val('ca')) || 0 }).eq('id', id);
+    done(error ? 'Erreur : ' + error.message : 'Dossier enregistré.');
+  });
+  app.querySelectorAll('[data-paid]').forEach((b) => b.onclick = async () => {
+    const { error } = await sb.from('reco_leads').update({ retribution_statut: 'versee', retribution_date: new Date().toISOString() }).eq('id', b.dataset.paid);
+    done(error ? 'Erreur : ' + error.message : 'Rétribution marquée versée.');
+  });
+  app.querySelectorAll('[data-link]').forEach((b) => b.onclick = async () => {
+    const link = SITE + '?c=' + b.dataset.link;
+    try { await navigator.clipboard.writeText(link); b.textContent = 'Lien copié'; } catch (e) { b.textContent = link; }
+  });
+}
+
+/* ---------- Aiguillage ---------- */
+(function start() {
+  if (params.has('admin') || location.hash.includes('access_token')) return renderAdmin();
+  if (params.get('r')) return renderProspect(params.get('r'));
+  const t = params.get('c');
+  if (t) { store.set('reco_token', t); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  client.token = t || store.get('reco_token');
+  if (client.token) return loadClient();
+  showMessage('Recommander Sylvain Quéré', 'Cette application s’ouvre avec votre lien personnel. Demandez-le à Sylvain.');
+})();
+</script>
+</body>
+</html>
